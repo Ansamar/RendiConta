@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RendiConta - Impostazioni</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+  <div id="appImpostazioni">
+    <nav class="main-navbar" aria-label="Menu principale">
+      <div v-if="!datiAzienda.denominazione" class="ente-warning">
+        Dati ente non impostati - completa il form qui sotto
+      </div>
+      <div v-if="datiAzienda.denominazione" class="company-info">
+        <h2 class="company-name">{{ datiAzienda.denominazione }}</h2>
+        <p class="company-details">
+          <span v-if="datiAzienda.codiceFiscale">CF: {{ datiAzienda.codiceFiscale }}</span>
+          <span v-if="datiAzienda.partitaIva"> | P.IVA: {{ datiAzienda.partitaIva }}</span>
+        </p>
+      </div>
+      <ul class="navbar-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="registro.html">Registro Movimenti</a></li>
+        <li><a href="bilancio.html">Bilancio</a></li>
+        <li><a href="pianodeiconti.html">Piano dei Conti</a></li>
+        <li><a href="impostazioni.html" class="active" aria-current="page">Impostazioni</a></li>
+        <li><a href="guida.html">Guida</a></li>
+      </ul>
+    </nav>
+
+    <div class="container">
+      <h1>Impostazioni e Gestione</h1>
+
+      <!-- SEZIONE DATI ENTE -->
+      <div class="settings-section">
+        <h2>📋 Dati Ente</h2>
+        <form @submit.prevent="saveSettings" style="max-width: 600px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div style="grid-column: 1 / -1;">
+              <label>Denominazione Ente:</label>
+              <input type="text" v-model="datiAzienda.denominazione" required />
+            </div>
+            
+            <div>
+              <label>Codice Fiscale:</label>
+              <input type="text" v-model="datiAzienda.codiceFiscale" />
+            </div>
+            
+            <div>
+              <label>Partita IVA:</label>
+              <input type="text" v-model="datiAzienda.partitaIva" />
+            </div>
+            
+            <div>
+              <label>Anno Rendiconto:</label>
+              <input type="number" v-model.number="annoRendiconto" required />
+            </div>
+          </div>
+          
+          <button type="submit" class="btn" style="margin-top: 15px;">💾 Salva Impostazioni</button>
+        </form>
+      </div>
+
+      <!-- SEZIONE ESPORTAZIONI -->
+      <div class="settings-section">
+        <h2>📊 Esportazioni e Stampe</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+          
+          <div class="export-card">
+            <h3>📄 Rendiconto Cassa</h3>
+            <p>Stampa o esporta il Rendiconto di Cassa (Modello D)</p>
+            <button @click="apriRendiconto" class="btn">Visualizza Rendiconto</button>
+          </div>
+
+          <div class="export-card">
+            <h3>📈 Bilancio</h3>
+            <p>Visualizza e stampa il bilancio dell'ente</p>
+            <button @click="apriBilancio" class="btn">Visualizza Bilancio</button>
+          </div>
+
+          <div class="export-card">
+            <h3>📋 Registro Movimenti</h3>
+            <p>Esporta tutti i movimenti registrati</p>
+            <button @click="esportaRegistro" class="btn">Esporta CSV</button>
+          </div>
+
+          <div class="export-card">
+            <h3>🗂️ Piano dei Conti</h3>
+            <p>Esporta il piano dei conti in formato JSON</p>
+            <button @click="esportaPianoConti" class="btn">Esporta JSON</button>
+          </div>
+
+          <div class="export-card">
+            <h3>💾 Backup Completo</h3>
+            <p>Scarica tutti i dati dell'applicazione</p>
+            <button @click="backupCompleto" class="btn">Crea Backup</button>
+          </div>
+
+          <div class="export-card">
+            <h3>📥 Importa Backup</h3>
+            <p>Ripristina dati da file di backup</p>
+            <input type="file" id="fileBackup" accept=".json" style="display: none;" @change="importaBackup">
+            <button @click="$refs.fileInput.click()" class="btn">Carica Backup</button>
+            <input type="file" ref="fileInput" accept=".json" style="display: none;" @change="importaBackup">
+          </div>
+        </div>
+      </div>
+
+      <!-- SEZIONE STATISTICHE -->
+      <div class="settings-section">
+        <h2>📊 Statistiche</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+          <div class="stat-card">
+            <div class="stat-number">{{ totalMovimenti }}</div>
+            <div class="stat-label">Movimenti Registrati</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">{{ totalConti }}</div>
+            <div class="stat-label">Conti nel Piano</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">€ {{ totalEntrate.toFixed(2) }}</div>
+            <div class="stat-label">Totale Entrate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">€ {{ totalUscite.toFixed(2) }}</div>
+            <div class="stat-label">Totale Uscite</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONA PERICOLOSA -->
+      <div class="danger-zone">
+        <h2>⚠️ Zona Pericolosa</h2>
+        <p><strong>Le seguenti operazioni sono irreversibili. Procedere con cautela.</strong></p>
+        
+        <button @click="resetTuttiDati" class="btn btn-danger">
+          🗑️ Reset Completo - Elimina TUTTI i Dati
+        </button>
+        
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">
+          Questa azione eliminerà:<br>
+          • Tutti i movimenti registrati<br>
+          • Piano dei conti personalizzato<br>
+          • Impostazioni azienda<br>
+          • Tutti i dati di rendiconto
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    
+    createApp({
+      data() {
+        return {
+          datiAzienda: {
+            denominazione: '',
+            codiceFiscale: '',
+            partitaIva: ''
+          },
+          annoRendiconto: new Date().getFullYear(),
+          totalMovimenti: 0,
+          totalConti: 0,
+          totalEntrate: 0,
+          totalUscite: 0
+        }
+      },
+      created() {
+        this.loadSettings();
+        this.calcolaStatistiche();
+      },
+      methods: {
+        loadSettings() {
+          const dati = localStorage.getItem('datiAzienda');
+          if (dati) {
+            try {
+              this.datiAzienda = JSON.parse(dati);
+            } catch (e) {
+              console.error('Errore caricamento dati azienda:', e);
+            }
+          }
+          
+          const anno = localStorage.getItem('annoRendiconto');
+          if (anno) {
+            this.annoRendiconto = parseInt(anno);
+          }
+        },
+        
+        saveSettings() {
+          localStorage.setItem('datiAzienda', JSON.stringify(this.datiAzienda));
+          localStorage.setItem('annoRendiconto', this.annoRendiconto.toString());
+          alert('✅ Impostazioni salvate con successo!');
+        },
+
+        calcolaStatistiche() {
+          // Movimenti
+          const txs = localStorage.getItem('rendicontA_transactions');
+          const transactions = txs ? JSON.parse(txs) : [];
+          this.totalMovimenti = transactions.length;
+
+          // Entrate e Uscite
+          transactions.forEach(tx => {
+            if (tx.type === 'entrata') {
+              this.totalEntrate += tx.amount || 0;
+            } else if (tx.type === 'uscita') {
+              this.totalUscite += tx.amount || 0;
+            }
+          });
+
+          // Conti
+          const piano = localStorage.getItem('pianoConti');
+          if (piano) {
+            const pianoConti = JSON.parse(piano);
+            let conti = 0;
+            pianoConti.forEach(g => {
+              g.mastri?.forEach(m => {
+                m.conti?.forEach(c => {
+                  conti++;
+                  conti += c.sottoconti?.length || 0;
+                });
+              });
+            });
+            this.totalConti = conti;
+          }
+        },
+
+        apriRendiconto() {
+          window.location.href = 'rendiconto.html';
+        },
+
+        apriBilancio() {
+          window.location.href = 'bilancio.html';
+        },
+
+        esportaRegistro() {
+          const txs = localStorage.getItem('rendicontA_transactions');
+          const transactions = txs ? JSON.parse(txs) : [];
+          
+          if (transactions.length === 0) {
+            alert('Nessun movimento da esportare!');
+            return;
+          }
+
+          let csv = 'Data,Tipo,Descrizione,Conto,Importo Anno Corrente,Importo Anno Precedente\n';
+          
+          transactions.forEach(tx => {
+            csv += `${tx.date},${tx.type},"${tx.description}","${tx.conto || ''}",${tx.amount || 0},${tx.prevAmount || 0}\n`;
+          });
+
+          this.downloadFile(csv, `registro_movimenti_${this.annoRendiconto}.csv`, 'text/csv');
+        },
+
+        esportaPianoConti() {
+          const piano = localStorage.getItem('pianoConti');
+          if (!piano) {
+            alert('Piano dei conti non trovato!');
+            return;
+          }
+
+          this.downloadFile(piano, `piano_conti_${this.annoRendiconto}.json`, 'application/json');
+        },
+
+        backupCompleto() {
+          const backup = {
+            dataCreazione: new Date().toISOString(),
+            datiAzienda: JSON.parse(localStorage.getItem('datiAzienda') || '{}'),
+            annoRendiconto: localStorage.getItem('annoRendiconto'),
+            transactions: JSON.parse(localStorage.getItem('rendicontA_transactions') || '[]'),
+            pianoConti: JSON.parse(localStorage.getItem('pianoConti') || '[]')
+          };
+
+          const dataStr = JSON.stringify(backup, null, 2);
+          this.downloadFile(dataStr, `backup_rendiconta_${new Date().toISOString().split('T')[0]}.json`, 'application/json');
+          alert('✅ Backup creato con successo!');
+        },
+
+        importaBackup(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const backup = JSON.parse(e.target.result);
+              
+              if (confirm('⚠️ Importare il backup sovrascriverà tutti i dati attuali. Continuare?')) {
+                localStorage.setItem('datiAzienda', JSON.stringify(backup.datiAzienda));
+                localStorage.setItem('annoRendiconto', backup.annoRendiconto);
+                localStorage.setItem('rendicontA_transactions', JSON.stringify(backup.transactions));
+                localStorage.setItem('pianoConti', JSON.stringify(backup.pianoConti));
+                
+                alert('✅ Backup importato con successo!\n\nLa pagina verrà ricaricata.');
+                window.location.reload();
+              }
+            } catch (err) {
+              alert('❌ Errore nell\'importazione del backup:\n' + err.message);
+            }
+          };
+          reader.readAsText(file);
+        },
+
+        downloadFile(content, filename, mimeType) {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          link.click();
+          URL.revokeObjectURL(url);
+        },
+        
+        resetTuttiDati() {
+          const conferma1 = confirm(
+            '⚠️ ATTENZIONE MASSIMA!\n\n' +
+            'Stai per eliminare TUTTI i dati dell\'applicazione:\n\n' +
+            '✗ Tutti i movimenti registrati\n' +
+            '✗ Piano dei conti personalizzato\n' +
+            '✗ Impostazioni azienda\n' +
+            '✗ Anno di rendiconto\n' +
+            '✗ Tutti i dati salvati\n\n' +
+            'QUESTA OPERAZIONE È IRREVERSIBILE!\n' +
+            'Non sarà possibile recuperare i dati!\n\n' +
+            'Sei sicuro di voler continuare?'
+          );
+          
+          if (!conferma1) return;
+          
+          const conferma2 = confirm(
+            '⚠️⚠️⚠️ ULTIMA CONFERMA ⚠️⚠️⚠️\n\n' +
+            'SEI ASSOLUTAMENTE CERTO?\n\n' +
+            'Tutti i dati verranno eliminati DEFINITIVAMENTE.\n' +
+            'NON POTRAI RECUPERARLI!\n\n' +
+            'Clicca OK per ELIMINARE TUTTO.\n' +
+            'Clicca Annulla per ANNULLARE.'
+          );
+          
+          if (!conferma2) return;
+          
+          try {
+            const chiaviDaEliminare = [
+              'datiAzienda',
+              'annoRendiconto',
+              'rendicontA_transactions',
+              'pianoConti',
+              'contiPiatti',
+              'rendicontA_settings',
+              'rendicontA_cash'
+            ];
+            
+            chiaviDaEliminare.forEach(key => localStorage.removeItem(key));
+            
+            const tutteLeChiavi = Object.keys(localStorage);
+            tutteLeChiavi.forEach(key => {
+              if (key.startsWith('movimenti_') || 
+                  key.startsWith('rendicontA_') || 
+                  key.startsWith('piano')) {
+                localStorage.removeItem(key);
+              }
+            });
+            
+            alert('✅ RESET COMPLETATO!\n\nTutti i dati sono stati eliminati.\n\nLa pagina verrà ricaricata.');
+            window.location.reload();
+            
+          } catch (errore) {
+            console.error('Errore durante il reset:', errore);
+            alert('❌ ERRORE!\n\nSi è verificato un errore durante il reset dei dati.');
+          }
+        }
+      }
+    }).mount('#appImpostazioni');
+  </script>
+</body>
+</html>

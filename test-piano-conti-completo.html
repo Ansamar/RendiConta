@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crea Piano dei Conti Completo</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 1000px; margin: 0 auto; }
+    button { padding: 15px 30px; margin: 10px; font-size: 16px; cursor: pointer; background: #27ae60; color: white; border: none; border-radius: 5px; }
+    button:hover { background: #229954; }
+    #risultato { margin-top: 20px; padding: 15px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 5px; white-space: pre-wrap; font-family: monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Crea Piano dei Conti Completo per ETS</h1>
+  
+  <button onclick="creaPianoCompletoETS()">Crea Piano dei Conti Completo ETS</button>
+  
+  <div id="risultato"></div>
+
+  <script>
+    function creaPianoCompletoETS() {
+      const piano = [
+        {
+          id: 1,
+          nome: 'ATTIVITÀ',
+          espanso: true,
+          mastri: [
+            {
+              id: 11,
+              nome: 'Immobilizzazioni',
+              espanso: false,
+              conti: [
+                { id: 111, codice: 'A.I', nome: 'Immobilizzazioni immateriali', espanso: false, sottoconti: [] },
+                { id: 112, codice: 'A.II', nome: 'Immobilizzazioni materiali', espanso: false, sottoconti: [] },
+                { id: 113, codice: 'A.III', nome: 'Immobilizzazioni finanziarie', espanso: false, sottoconti: [] }
+              ]
+            },
+            {
+              id: 12,
+              nome: 'Attivo Circolante',
+              espanso: false,
+              conti: [
+                { id: 121, codice: 'A.IV', nome: 'Rimanenze', espanso: false, sottoconti: [] },
+                { id: 122, codice: 'A.V', nome: 'Crediti', espanso: false, sottoconti: [] },
+                { id: 123, codice: 'A.VI', nome: 'Disponibilità liquide', espanso: false, sottoconti: [
+                  { id: 1231, codice: 'A.VI.1', nome: 'Cassa' },
+                  { id: 1232, codice: 'A.VI.2', nome: 'Banca c/c' }
+                ]}
+              ]
+            }
+          ]
+        },
+        {
+          id: 2,
+          nome: 'PASSIVITÀ E PATRIMONIO NETTO',
+          espanso: true,
+          mastri: [
+            {
+              id: 21,
+              nome: 'Patrimonio Netto',
+              espanso: false,
+              conti: [
+                { id: 211, codice: 'P.I', nome: 'Fondo di dotazione', espanso: false, sottoconti: [] },
+                { id: 212, codice: 'P.II', nome: 'Patrimonio libero', espanso: false, sottoconti: [] },
+                { id: 213, codice: 'P.III', nome: 'Patrimonio vincolato', espanso: false, sottoconti: [] }
+              ]
+            },
+            {
+              id: 22,
+              nome: 'Fondi',
+              espanso: false,
+              conti: [
+                { id: 221, codice: 'P.IV', nome: 'Fondi per rischi e oneri', espanso: false, sottoconti: [] }
+              ]
+            },
+            {
+              id: 23,
+              nome: 'Debiti',
+              espanso: false,
+              conti: [
+                { id: 231, codice: 'P.V', nome: 'Debiti verso fornitori', espanso: false, sottoconti: [] },
+                { id: 232, codice: 'P.VI', nome: 'Debiti tributari', espanso: false, sottoconti: [] },
+                { id: 233, codice: 'P.VII', nome: 'Debiti verso istituti previdenziali', espanso: false, sottoconti: [] }
+              ]
+            }
+          ]
+        },
+        {
+          id: 3,
+          nome: 'PROVENTI E RICAVI',
+          espanso: true,
+          mastri: [
+            {
+              id: 31,
+              nome: 'Proventi da attività istituzionale',
+              espanso: true,
+              conti: [
+                { id: 311, codice: 'E.1', nome: 'Quote associative', espanso: false, sottoconti: [] },
+                { id: 312, codice: 'E.2', nome: 'Contributi pubblici', espanso: false, sottoconti: [
+                  { id: 3121, codice: 'E.2.1', nome: 'Contributi da enti locali' },
+                  { id: 3122, codice: 'E.2.2', nome: 'Contributi da regione' },
+                  { id: 3123, codice: 'E.2.3', nome: 'Contributi 5 per mille' }
+                ]},
+                { id: 313, codice: 'E.3', nome: 'Contributi da privati', espanso: false, sottoconti: [] },
+                { id: 314, codice: 'E.4', nome: 'Proventi da raccolta fondi', espanso: false, sottoconti: [] },
+                { id: 315, codice: 'E.5', nome: 'Erogazioni liberali', espanso: false, sottoconti: [] }
+              ]
+            },
+            {
+              id: 32,
+              nome: 'Proventi da attività accessorie',
+              espanso: false,
+              conti: [
+                { id: 321, codice: 'E.6', nome: 'Proventi da vendita beni', espanso: false, sottoconti: [] },
+                { id: 322, codice: 'E.7', nome: 'Proventi da prestazioni servizi', espanso: false, sottoconti: [] }
+              ]
+            },
+            {
+              id: 33,
+              nome: 'Proventi finanziari',
+              espanso: false,
+              conti: [
+                { id: 331, codice: 'E.8', nome: 'Proventi da investimenti finanziari', espanso: false, sottoconti: [] }
+              ]
+            }
+          ]
+        },
+        {
+          id: 4,
+          nome: 'COSTI E ONERI',
+          espanso: true,
+          mastri: [
+            {
+              id: 41,
+              nome: 'Costi attività istituzionale',
+              espanso: true,
+              conti: [
+                { id: 411, codice: 'U.1', nome: 'Acquisto materie prime e consumo', espanso: false, sottoconti: [] },
+                { id: 412, codice: 'U.2', nome: 'Servizi', espanso: false, sottoconti: [
+                  { id: 4121, codice: 'U.2.1', nome: 'Utenze' },
+                  { id: 4122, codice: 'U.2.2', nome: 'Manutenzioni' },
+                  { id: 4123, codice: 'U.2.3', nome: 'Assicurazioni' },
+                  { id: 4124, codice: 'U.2.4', nome: 'Consulenze professionali' }
+                ]},
+                { id: 413, codice: 'U.3', nome: 'Godimento beni di terzi', espanso: false, sottoconti: [] },
+                { id: 414, codice: 'U.4', nome: 'Personale', espanso: false, sottoconti: [
+                  { id: 4141, codice: 'U.4.1', nome: 'Retribuzioni' },
+                  { id: 4142, codice: 'U.4.2', nome: 'Oneri sociali' }
+                ]},
+                { id: 415, codice: 'U.5', nome: 'Ammortamenti', espanso: false, sottoconti: [] },
+                { id: 416, codice: 'U.6', nome: 'Accantonamenti', espanso: false, sottoconti: [] },
+                { id: 417, codice: 'U.7', nome: 'Oneri diversi di gestione', espanso: false, sottoconti: [] }
+              ]
+            },
+            {
+              id: 42,
+              nome: 'Oneri finanziari',
+              espanso: false,
+              conti: [
+                { id: 421, codice: 'U.8', nome: 'Interessi passivi e oneri finanziari', espanso: false, sottoconti: [] }
+              ]
+            }
+          ]
+        }
+      ];
+
+      localStorage.setItem('pianoConti', JSON.stringify(piano));
+      
+      const contiTotali = [];
+      piano.forEach(g => {
+        g.mastri?.forEach(m => {
+          m.conti?.forEach(c => {
+            contiTotali.push(c.nome);
+            c.sottoconti?.forEach(s => contiTotali.push('  - ' + s.nome));
+          });
+        });
+      });
+      
+      document.getElementById('risultato').textContent = 
+        '✅ Piano dei Conti COMPLETO ETS creato con successo!\n\n' +
+        `Totale conti: ${contiTotali.length}\n\n` +
+        'Conti principali creati:\n\n' +
+        contiTotali.join('\n') +
+        '\n\n' +
+        '🎯 Ora puoi tornare su pianodeiconti.html e vedere tutti i conti!\n' +
+        'Oppure vai su index.html o registro.html per registrare movimenti.';
+    }
+  </script>
+</body>
+</html>

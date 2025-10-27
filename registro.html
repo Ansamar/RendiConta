@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro Movimenti</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#3498db" />
+
+</head>
+<body>
+  
+  <div id="appRegistro">
+    <nav class="main-navbar" aria-label="Menu principale">
+      <div v-if="!datiAzienda.denominazione" class="ente-warning">
+        Dati ente non impostati - vai su <a href="impostazioni.html">Impostazioni</a>
+      </div>
+      <div v-if="datiAzienda.denominazione" class="company-info">
+        <h2 class="company-name">{{ datiAzienda.denominazione }}</h2>
+        <p class="company-details">
+          <span v-if="datiAzienda.codiceFiscale">CF: {{ datiAzienda.codiceFiscale }}</span>
+          <span v-if="datiAzienda.partitaIva"> | P.IVA: {{ datiAzienda.partitaIva }}</span>
+        </p>
+      </div>
+      <ul class="navbar-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="registro.html" class="active" aria-current="page">Registro Movimenti</a></li>
+        <li><a href="bilancio.html">Bilancio</a></li>
+        <li><a href="pianodeiconti.html">Piano dei Conti</a></li>
+        <li><a href="impostazioni.html">Impostazioni</a></li>
+        <li><a href="guida.html">Guida</a></li>
+      </ul>
+    </nav>
+
+    <div class="container" role="main">
+      <h1>Registro Movimenti</h1>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrizione</th>
+            <th>Voce Conto</th>
+            <th>Tipo</th>
+            <th>Anno Corrente (€)</th>
+            <th>Anno Precedente (€)</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(tx, idx) in transactions" :key="tx.id">
+            <td>{{ tx.date }}</td>
+            <td>{{ tx.description }}</td>
+            <td>{{ tx.conto || '-' }}</td>
+            <td>{{ tx.type }}</td>
+            <td :class="{'positive': tx.type==='entrata', 'negative': tx.type==='uscita'}">
+              {{ tx.amount ? tx.amount.toFixed(2) : '0.00' }}
+            </td>
+            <td :class="{'positive': tx.type==='entrata', 'negative': tx.type==='uscita'}">
+              {{ (tx.prevAmount !== null && tx.prevAmount !== undefined) ? tx.prevAmount.toFixed(2) : '-' }}
+            </td>
+            <td>
+              <button @click="editTransaction(idx)">Modifica</button>
+              <button @click="deleteTransaction(idx)">Elimina</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <button @click="openAddModal" class="btn">Aggiungi Movimento</button>
+
+      <div v-if="modalVisible" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content">
+          <h3 id="modalTitle">{{ modalTitle }}</h3>
+          <form @submit.prevent="saveTransaction">
+            <label>Tipo</label><br />
+            <select v-model="form.type" required @change="form.direction=null">
+              <option value="uscita">Uscita</option>
+              <option value="entrata">Entrata</option>
+              <option value="trasferimento">Trasferimento</option>
+            </select><br /><br />
+
+            <label>Descrizione</label><br />
+            <input type="text" v-model="form.description" required /><br /><br />
+
+            <label>Voce Piano dei Conti</label><br />
+            <select v-model="form.conto" required>
+              <option value="">-- Seleziona conto --</option>
+              <option v-for="conto in contiDisponibili" :key="conto" :value="conto">
+                {{ conto }}
+              </option>
+            </select><br /><br />
+
+            <label>Data</label><br />
+            <input type="date" v-model="form.date" required /><br /><br />
+
+            <label>Importo anno corrente (€)</label><br />
+            <input type="number" v-model.number="form.amount" min="0.01" step="0.01" required /><br /><br />
+
+            <label>Importo anno precedente (€)</label><br />
+            <input type="number" v-model.number="form.prevAmount" min="0" step="0.01" /><br /><br />
+
+            <div v-if="form.type === 'trasferimento'">
+              <label>Direzione</label><br />
+              <select v-model="form.direction" required>
+                <option value="cassa_to_banca">Cassa → Banca</option>
+                <option value="banca_to_cassa">Banca → Cassa</option>
+              </select><br /><br />
+            </div>
+
+            <button type="submit" class="btn">Salva</button>
+            <button @click="closeModal" type="button" class="btn">Annulla</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          transactions: [],
+          modalVisible: false,
+          modalTitle: '',
+          editIndex: -1,
+          form: {
+            type: 'uscita',
+            description: '',
+            conto: '',
+            date: new Date().toISOString().slice(0,10),
+            amount: null,
+            prevAmount: null,
+            direction: null
+          },
+          datiAzienda: {},
+          pianoConti: [],
+          contiDisponibili: []
+        };
+      },
+      created() {
+        this.caricaDatiAzienda();
+        this.caricaPianoConti();
+        this.loadTransactions();
+      },
+      methods: {
+        loadTransactions() {
+          const stored = localStorage.getItem('rendicontA_transactions');
+          this.transactions = stored ? JSON.parse(stored) : [];
+        },
+        saveTransactions() {
+          localStorage.setItem('rendicontA_transactions', JSON.stringify(this.transactions));
+        },
+        caricaPianoConti() {
+          const salvato = localStorage.getItem('pianoConti');
+          if (salvato) {
+            try {
+              this.pianoConti = JSON.parse(salvato);
+              this.estraiConti();
+            } catch (e) {
+              console.error('Errore caricamento piano dei conti:', e);
+              this.pianoConti = [];
+              this.contiDisponibili = [];
+            }
+          }
+        },
+        estraiConti() {
+          const conti = [];
+          
+          this.pianoConti.forEach(gruppo => {
+            if (gruppo.mastri && Array.isArray(gruppo.mastri)) {
+              gruppo.mastri.forEach(mastro => {
+                if (mastro.conti && Array.isArray(mastro.conti)) {
+                  mastro.conti.forEach(conto => {
+                    // Aggiungi SEMPRE il conto principale
+                    const nomeContoPrincipale = conto.codice 
+                      ? `${conto.codice} - ${conto.nome}`
+                      : conto.nome;
+                    conti.push(nomeContoPrincipale);
+                    
+                    // Aggiungi ANCHE i sottoconti se esistono
+                    if (conto.sottoconti && Array.isArray(conto.sottoconti) && conto.sottoconti.length > 0) {
+                      conto.sottoconti.forEach(sottoconto => {
+                        const nomeSottoconto = sottoconto.codice 
+                          ? `${sottoconto.codice} - ${sottoconto.nome}`
+                          : sottoconto.nome;
+                        conti.push(nomeSottoconto);
+                      });
+                    }
+                  });
+                }
+              });
+            }
+          });
+          
+          this.contiDisponibili = [...new Set(conti)].sort();
+        },
+        openAddModal() {
+          this.editIndex = -1;
+          this.form = {
+            type: 'uscita',
+            description: '',
+            conto: '',
+            date: new Date().toISOString().slice(0,10),
+            amount: null,
+            prevAmount: null,
+            direction: null
+          };
+          this.modalTitle = 'Nuovo Movimento';
+          this.modalVisible = true;
+        },
+        editTransaction(idx) {
+          this.editIndex = idx;
+          const tx = this.transactions[idx];
+          this.form = { ...tx };
+          this.modalTitle = 'Modifica Movimento';
+          this.modalVisible = true;
+        },
+        deleteTransaction(idx) {
+          if(confirm('Sei sicuro di eliminare questa transazione?')) {
+            this.transactions.splice(idx, 1);
+            this.saveTransactions();
+          }
+        },
+        saveTransaction() {
+          if(!this.form.amount || !this.form.date || !this.form.description) {
+            alert('Compila tutti i campi obbligatori!');
+            return;
+          }
+          if(!this.form.conto) {
+            alert('Seleziona una voce del piano dei conti!');
+            return;
+          }
+          if(this.form.type === 'trasferimento' && !this.form.direction) {
+            alert('Seleziona una direzione per il trasferimento');
+            return;
+          }
+          
+          if(this.editIndex === -1) {
+            this.transactions.push({...this.form, id: Date.now()});
+          } else {
+            this.transactions.splice(this.editIndex, 1, {...this.form});
+          }
+          
+          this.saveTransactions();
+          this.modalVisible = false;
+        },
+        closeModal() {
+          this.modalVisible = false;
+        },
+        caricaDatiAzienda() {
+          const datiSalvati = localStorage.getItem('datiAzienda');
+          if (datiSalvati) {
+            try {
+              this.datiAzienda = JSON.parse(datiSalvati);
+            } catch (e) {
+              console.error('Errore caricamento dati azienda:', e);
+              this.datiAzienda = {};
+            }
+          }
+        }
+      },
+      mounted() {
+        window.addEventListener('storage', event => {
+          if(event.key === 'rendicontA_transactions') {
+            this.loadTransactions();
+          }
+          if(event.key === 'pianoConti') {
+            this.caricaPianoConti();
+          }
+        });
+      }
+    }).mount('#appRegistro');
+  </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>

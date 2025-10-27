@@ -1,0 +1,767 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano dei Conti - ETS</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <meta name="theme-color" content="#3498db" />
+
+    <style>
+        :root {
+            --color-background: #fcfcf9;
+            --color-surface: #fffffd;
+            --color-text: #13343b;
+            --color-text-secondary: #626c71;
+            --color-primary: #21808d;
+            --color-primary-hover: #1d7480;
+            --color-secondary: rgba(94, 82, 64, 0.12);
+            --color-secondary-hover: rgba(94, 82, 64, 0.2);
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-btn-primary-text: #fcfcf9;
+            --color-error: #c0152f;
+            --color-red-500: #c0152f;
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-family-mono: 'Berkeley Mono', monospace;
+            --color-bg-1: rgba(59, 130, 246, 0.08);
+            --color-bg-2: rgba(245, 158, 11, 0.08);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-4: rgba(239, 68, 68, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: 0;
+            padding-bottom: 80px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .piano-conti-tree {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .tree-level {
+            margin-left: 0;
+        }
+
+        .tree-children {
+            margin-left: 30px;
+            border-left: 2px solid var(--color-border);
+            padding-left: 10px;
+        }
+
+        .tree-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            transition: all 0.2s;
+        }
+
+        .tree-item:hover {
+            background: var(--color-secondary);
+        }
+
+        .gruppo-item {
+            background: var(--color-bg-1);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .mastro-item {
+            background: var(--color-bg-2);
+        }
+
+        .conto-item {
+            background: var(--color-bg-3);
+        }
+
+        .sottoconto-item {
+            background: var(--color-bg-4);
+        }
+
+        .toggle-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: var(--color-secondary);
+            color: var(--color-text);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: var(--color-secondary-hover);
+        }
+
+        .item-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            min-width: 80px;
+        }
+
+        .item-code {
+            width: 80px;
+            padding: 6px 10px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-family-mono);
+        }
+
+        .item-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        .btn-small {
+            padding: 4px 10px;
+            font-size: var(--font-size-sm);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add {
+            background: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn-add:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-delete {
+            background: var(--color-error);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: var(--color-red-500);
+        }
+
+        .readonly-field {
+            background: rgba(94, 82, 64, 0.05);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .validato-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            background: rgba(34, 197, 94, 0.1);
+            color: #059669;
+            font-size: var(--font-size-sm);
+            border-radius: var(--radius-sm);
+            font-weight: var(--font-weight-medium);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav class="main-navbar" aria-label="Menu principale">
+            <div v-if="!datiAzienda.denominazione" class="ente-warning">
+                Dati ente non impostati - vai su <a href="impostazioni.html">Impostazioni</a>
+            </div>
+            <div v-if="datiAzienda.denominazione" class="company-info">
+                <h2 class="company-name">{{ datiAzienda.denominazione }}</h2>
+                <p class="company-details">
+                    <span v-if="datiAzienda.codiceFiscale">CF: {{ datiAzienda.codiceFiscale }}</span>
+                    <span v-if="datiAzienda.partitaIva"> | P.IVA: {{ datiAzienda.partitaIva }}</span>
+                </p>
+            </div>
+            <ul class="navbar-list">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="registro.html">Registro Movimenti</a></li>
+                <li><a href="bilancio.html">Bilancio</a></li>
+                <li><a href="pianodeiconti.html" class="active" aria-current="page">Piano dei Conti</a></li>
+                <li><a href="impostazioni.html">Impostazioni</a></li>
+                <li><a href="guida.html">Guida</a></li>
+            </ul>
+        </nav>
+
+        <header class="page-header">
+            <h1>Piano dei Conti</h1>
+            <p class="subtitle">Gestione gerarchica del piano dei conti secondo normativa ETS</p>
+        </header>
+
+        <div class="container">
+            <div class="toolbar">
+                <button @click="aggiungiGruppo" class="btn btn-primary">
+                    + Aggiungi Gruppo
+                </button>
+                <button @click="espandiTutto" class="btn btn-secondary">
+                    Espandi Tutto
+                </button>
+                <button @click="comprimiTutto" class="btn btn-secondary">
+                    Comprimi Tutto
+                </button>
+                <button @click="esportaJSON" class="btn btn-secondary">
+                    Esporta Piano
+                </button>
+            </div>
+
+            <div class="piano-conti-tree">
+                <div v-if="pianoConti.length === 0" class="empty-state">
+                    <p>Nessun gruppo presente. Clicca su "Aggiungi Gruppo" per iniziare.</p>
+                </div>
+
+                <div v-for="(gruppo, gIndex) in pianoConti" :key="gruppo.id" class="tree-level gruppo-level">
+                    <div class="tree-item gruppo-item">
+                        <button @click="toggleEspandi(gruppo)" class="toggle-btn">
+                            {{ gruppo.espanso ? '−' : '+' }}
+                        </button>
+                        <span class="item-label">Gruppo:</span>
+                        <input 
+                            v-model="gruppo.nome" 
+                            @change="salvaPiano" 
+                            class="item-input"
+                            placeholder="Nome gruppo"
+                        />
+                        <div class="item-actions">
+                            <button @click="aggiungiMastro(gIndex)" class="btn-small btn-add">
+                                + Mastro
+                            </button>
+                            <button @click="rimuoviElemento('gruppo', gIndex)" class="btn-small btn-delete">
+                                Elimina
+                            </button>
+                        </div>
+                    </div>
+
+                    <div v-show="gruppo.espanso" class="tree-children">
+                        <div v-for="(mastro, mIndex) in gruppo.mastri" :key="mastro.id" class="tree-level mastro-level">
+                            <div class="tree-item mastro-item">
+                                <button @click="toggleEspandi(mastro)" class="toggle-btn">
+                                    {{ mastro.espanso ? '−' : '+' }}
+                                </button>
+                                <span class="item-label">Mastro:</span>
+                                <input 
+                                    v-model="mastro.nome" 
+                                    @change="salvaPiano" 
+                                    class="item-input"
+                                    placeholder="Nome mastro"
+                                />
+                                <div class="item-actions">
+                                    <button @click="aggiungiConto(gIndex, mIndex)" class="btn-small btn-add">
+                                        + Conto
+                                    </button>
+                                    <button @click="rimuoviElemento('mastro', gIndex, mIndex)" class="btn-small btn-delete">
+                                        Elimina
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div v-show="mastro.espanso" class="tree-children">
+                                <div v-for="(conto, cIndex) in mastro.conti" :key="conto.id" class="tree-level conto-level">
+                                    <div class="tree-item conto-item">
+                                        <button @click="toggleEspandi(conto)" class="toggle-btn">
+                                            {{ conto.espanso ? '−' : '+' }}
+                                        </button>
+                                        <span class="item-label">Conto:</span>
+                                        <input 
+                                            v-model="conto.codice" 
+                                            @change="salvaPiano" 
+                                            class="item-code"
+                                            placeholder="Codice"
+                                            :readonly="isContoValidato(conto.codice, conto.nome)"
+                                            :class="{ 'readonly-field': isContoValidato(conto.codice, conto.nome) }"
+                                        />
+                                        <input 
+                                            v-model="conto.nome" 
+                                            @change="salvaPiano" 
+                                            class="item-input"
+                                            placeholder="Nome conto"
+                                            :readonly="isContoValidato(conto.codice, conto.nome)"
+                                            :class="{ 'readonly-field': isContoValidato(conto.codice, conto.nome) }"
+                                        />
+                                        <span v-if="isContoValidato(conto.codice, conto.nome)" class="validato-badge">
+                                            🔒 Validato
+                                        </span>
+                                        <div class="item-actions">
+                                            <button @click="aggiungiSottoconto(gIndex, mIndex, cIndex)" class="btn-small btn-add">
+                                                + Sottoconto
+                                            </button>
+                                            <button 
+                                                v-if="!isContoValidato(conto.codice, conto.nome)"
+                                                @click="rimuoviElemento('conto', gIndex, mIndex, cIndex)" 
+                                                class="btn-small btn-delete">
+                                                Elimina
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div v-show="conto.espanso" class="tree-children">
+                                        <div v-for="(sottoconto, sIndex) in conto.sottoconti" :key="sottoconto.id" class="tree-level sottoconto-level">
+                                            <div class="tree-item sottoconto-item">
+                                                <span class="item-label">Sottoconto:</span>
+                                                <input 
+                                                    v-model="sottoconto.codice" 
+                                                    @change="salvaPiano" 
+                                                    class="item-code"
+                                                    placeholder="Codice"
+                                                    :readonly="isContoValidato(sottoconto.codice, sottoconto.nome)"
+                                                    :class="{ 'readonly-field': isContoValidato(sottoconto.codice, sottoconto.nome) }"
+                                                />
+                                                <input 
+                                                    v-model="sottoconto.nome" 
+                                                    @change="salvaPiano" 
+                                                    class="item-input"
+                                                    placeholder="Nome sottoconto"
+                                                    :readonly="isContoValidato(sottoconto.codice, sottoconto.nome)"
+                                                    :class="{ 'readonly-field': isContoValidato(sottoconto.codice, sottoconto.nome) }"
+                                                />
+                                                <span v-if="isContoValidato(sottoconto.codice, sottoconto.nome)" class="validato-badge">
+                                                    🔒 Validato
+                                                </span>
+                                                <div class="item-actions">
+                                                    <button 
+                                                        v-if="!isContoValidato(sottoconto.codice, sottoconto.nome)"
+                                                        @click="rimuoviElemento('sottoconto', gIndex, mIndex, cIndex, sIndex)" 
+                                                        class="btn-small btn-delete">
+                                                        Elimina
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    pianoConti: [],
+                    annoCorrente: new Date().getFullYear(),
+                    contiValidati: [],
+                    datiAzienda: {}
+                };
+            },
+            created() {
+                this.caricaPiano();
+                this.caricaAnnoCorrente();
+                this.caricaDatiAzienda();
+            },
+            methods: {
+                caricaPiano() {
+                    const salvato = localStorage.getItem('pianoConti');
+                    if (salvato) {
+                        try {
+                            this.pianoConti = JSON.parse(salvato);
+                        } catch (e) {
+                            console.error('Errore nel caricamento del piano dei conti:', e);
+                            this.pianoConti = [];
+                        }
+                    } else {
+                        this.pianoConti = this.creaPianoPredefinito();
+                        this.salvaPiano();
+                    }
+                    this.caricaContiValidati();
+                },
+                caricaContiValidati() {
+                    const movimentiKeys = Object.keys(localStorage).filter(k => k.startsWith('movimenti_'));
+                    const contiUsati = new Set();
+                    
+                    movimentiKeys.forEach(key => {
+                        try {
+                            const movimenti = JSON.parse(localStorage.getItem(key));
+                            movimenti.forEach(mov => {
+                                if (mov.conto) contiUsati.add(mov.conto);
+                            });
+                        } catch (e) {
+                            console.error('Errore lettura movimenti:', e);
+                        }
+                    });
+                    
+                    this.contiValidati = Array.from(contiUsati);
+                },
+                isContoValidato(codice, nome) {
+                    return this.contiValidati.some(c => c === nome || c === codice);
+                },
+                caricaAnnoCorrente() {
+                    const annoSalvato = localStorage.getItem('annoCorrente');
+                    if (annoSalvato) {
+                        this.annoCorrente = parseInt(annoSalvato);
+                    }
+                },
+                caricaDatiAzienda() {
+                    const datiSalvati = localStorage.getItem('datiAzienda');
+                    if (datiSalvati) {
+                        try {
+                            this.datiAzienda = JSON.parse(datiSalvati);
+                        } catch (e) {
+                            console.error('Errore caricamento dati azienda:', e);
+                            this.datiAzienda = {};
+                        }
+                    }
+                },
+                salvaPiano() {
+                    try {
+                        localStorage.setItem('pianoConti', JSON.stringify(this.pianoConti));
+                        this.sincronizzaConChartOfAccounts();
+                    } catch (e) {
+                        console.error('Errore nel salvataggio del piano dei conti:', e);
+                        alert('Errore nel salvataggio dei dati');
+                    }
+                },
+                sincronizzaConChartOfAccounts() {
+                    const contiPiatti = [];
+                    this.pianoConti.forEach(gruppo => {
+                        gruppo.mastri.forEach(mastro => {
+                            mastro.conti.forEach(conto => {
+                                if (conto.sottoconti && conto.sottoconti.length > 0) {
+                                    conto.sottoconti.forEach(sottoconto => {
+                                        contiPiatti.push({
+                                            codice: sottoconto.codice || conto.codice,
+                                            nome: sottoconto.nome,
+                                            tipo: this.determinaTipo(gruppo.nome)
+                                        });
+                                    });
+                                } else {
+                                    contiPiatti.push({
+                                        codice: conto.codice,
+                                        nome: conto.nome,
+                                        tipo: this.determinaTipo(gruppo.nome)
+                                    });
+                                }
+                            });
+                        });
+                    });
+                    localStorage.setItem('contiPiatti', JSON.stringify(contiPiatti));
+                },
+                determinaTipo(nomeGruppo) {
+                    const lower = nomeGruppo.toLowerCase();
+                    if (lower.includes('entrat') || lower.includes('ricav') || lower.includes('proventi')) return 'Entrata';
+                    if (lower.includes('uscit') || lower.includes('cost') || lower.includes('oneri')) return 'Uscita';
+                    if (lower.includes('attiv')) return 'Attività';
+                    if (lower.includes('passiv')) return 'Passività';
+                    if (lower.includes('patrimonio')) return 'Patrimonio';
+                    return 'Altro';
+                },
+                toggleEspandi(elemento) {
+                    elemento.espanso = !elemento.espanso;
+                },
+                espandiTutto() {
+                    this.pianoConti.forEach(gruppo => {
+                        gruppo.espanso = true;
+                        gruppo.mastri.forEach(mastro => {
+                            mastro.espanso = true;
+                            mastro.conti.forEach(conto => {
+                                conto.espanso = true;
+                            });
+                        });
+                    });
+                },
+                comprimiTutto() {
+                    this.pianoConti.forEach(gruppo => {
+                        gruppo.espanso = false;
+                        gruppo.mastri.forEach(mastro => {
+                            mastro.espanso = false;
+                            mastro.conti.forEach(conto => {
+                                conto.espanso = false;
+                            });
+                        });
+                    });
+                },
+                aggiungiGruppo() {
+                    this.pianoConti.push({
+                        id: Date.now(),
+                        nome: 'Nuovo Gruppo',
+                        espanso: true,
+                        mastri: []
+                    });
+                    this.salvaPiano();
+                },
+                aggiungiMastro(gIndex) {
+                    this.pianoConti[gIndex].mastri.push({
+                        id: Date.now(),
+                        nome: 'Nuovo Mastro',
+                        espanso: true,
+                        conti: []
+                    });
+                    this.salvaPiano();
+                },
+                aggiungiConto(gIndex, mIndex) {
+                    this.pianoConti[gIndex].mastri[mIndex].conti.push({
+                        id: Date.now(),
+                        codice: '',
+                        nome: 'Nuovo Conto',
+                        espanso: true,
+                        sottoconti: []
+                    });
+                    this.salvaPiano();
+                },
+                aggiungiSottoconto(gIndex, mIndex, cIndex) {
+                    this.pianoConti[gIndex].mastri[mIndex].conti[cIndex].sottoconti.push({
+                        id: Date.now(),
+                        codice: '',
+                        nome: 'Nuovo Sottoconto'
+                    });
+                    this.salvaPiano();
+                },
+                rimuoviElemento(tipo, gIndex, mIndex = null, cIndex = null, sIndex = null) {
+                    if (!confirm(`Sei sicuro di voler eliminare questo ${tipo}?`)) return;
+                    
+                    switch (tipo) {
+                        case 'gruppo':
+                            this.pianoConti.splice(gIndex, 1);
+                            break;
+                        case 'mastro':
+                            this.pianoConti[gIndex].mastri.splice(mIndex, 1);
+                            break;
+                        case 'conto':
+                            this.pianoConti[gIndex].mastri[mIndex].conti.splice(cIndex, 1);
+                            break;
+                        case 'sottoconto':
+                            this.pianoConti[gIndex].mastri[mIndex].conti[cIndex].sottoconti.splice(sIndex, 1);
+                            break;
+                    }
+                    this.salvaPiano();
+                },
+                esportaJSON() {
+                    const dataStr = JSON.stringify(this.pianoConti, null, 2);
+                    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(dataBlob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `piano_conti_${this.annoCorrente}.json`;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                },
+                creaPianoPredefinito() {
+                    return [
+                        {
+                            id: 1,
+                            nome: 'ATTIVITÀ',
+                            espanso: true,
+                            mastri: [
+                                {
+                                    id: 11,
+                                    nome: 'Immobilizzazioni',
+                                    espanso: false,
+                                    conti: [
+                                        { id: 111, codice: 'A.I', nome: 'Immobilizzazioni immateriali', espanso: false, sottoconti: [] },
+                                        { id: 112, codice: 'A.II', nome: 'Immobilizzazioni materiali', espanso: false, sottoconti: [] }
+                                    ]
+                                },
+                                {
+                                    id: 12,
+                                    nome: 'Attivo Circolante',
+                                    espanso: false,
+                                    conti: [
+                                        { id: 121, codice: 'A.III', nome: 'Rimanenze', espanso: false, sottoconti: [] },
+                                        { id: 122, codice: 'A.IV', nome: 'Crediti', espanso: false, sottoconti: [] },
+                                        { id: 123, codice: 'A.V', nome: 'Disponibilità liquide', espanso: false, sottoconti: [] }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 2,
+                            nome: 'PASSIVITÀ E PATRIMONIO NETTO',
+                            espanso: true,
+                            mastri: [
+                                {
+                                    id: 21,
+                                    nome: 'Patrimonio Netto',
+                                    espanso: false,
+                                    conti: [
+                                        { id: 211, codice: 'P.I', nome: 'Fondo di dotazione', espanso: false, sottoconti: [] }
+                                    ]
+                                },
+                                {
+                                    id: 22,
+                                    nome: 'Debiti',
+                                    espanso: false,
+                                    conti: [
+                                        { id: 221, codice: 'P.II', nome: 'Debiti verso fornitori', espanso: false, sottoconti: [] }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 3,
+                            nome: 'PROVENTI E RICAVI',
+                            espanso: true,
+                            mastri: [
+                                {
+                                    id: 31,
+                                    nome: 'Proventi da attività istituzionale',
+                                    espanso: false,
+                                    conti: [
+                                        { id: 311, codice: 'E.1', nome: 'Quote associative', espanso: false, sottoconti: [] },
+                                        { id: 312, codice: 'E.2', nome: 'Contributi pubblici', espanso: false, sottoconti: [] }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 4,
+                            nome: 'COSTI E ONERI',
+                            espanso: true,
+                            mastri: [
+                                {
+                                    id: 41,
+                                    nome: 'Costi attività istituzionale',
+                                    espanso: false,
+                                    conti: [
+                                        { id: 411, codice: 'U.1', nome: 'Materie prime e consumo', espanso: false, sottoconti: [] },
+                                        { id: 412, codice: 'U.2', nome: 'Servizi', espanso: false, sottoconti: [] }
+                                    ]
+                                }
+                            ]
+                        }
+                    ];
+                }
+            }
+        }).mount('#app');
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>

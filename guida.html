@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guida Operativa - RendiConta</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <meta name="theme-color" content="#3498db" />
+
+
+</head>
+<body>
+  <div id="appGuida">
+    <nav class="main-navbar" aria-label="Menu principale">
+      <div v-if="datiAzienda.denominazione" class="company-info">
+        <h2 class="company-name">{{ datiAzienda.denominazione }}</h2>
+        <p class="company-details">
+          <span v-if="datiAzienda.codiceFiscale">CF: {{ datiAzienda.codiceFiscale }}</span>
+          <span v-if="datiAzienda.partitaIva"> | P.IVA: {{ datiAzienda.partitaIva }}</span>
+        </p>
+      </div>
+      <ul class="navbar-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="registro.html">Registro Movimenti</a></li>
+        <li><a href="bilancio.html">Bilancio</a></li>
+        <li><a href="pianodeiconti.html">Piano dei Conti</a></li>
+        <li><a href="impostazioni.html">Impostazioni</a></li>
+        <li><a href="guida.html" class="active" aria-current="page">Guida</a></li>
+      </ul>
+    </nav>
+
+    <div class="container">
+      <h1>📚 Guida Operativa per Tesorieri ETS</h1>
+      <p class="intro">Questa guida ti aiuterà a gestire la contabilità del tuo Ente del Terzo Settore (ETS) in modo semplice e conforme alla normativa.</p>
+
+      <!-- INDICE -->
+      <div class="guide-section">
+        <h2>📑 Indice Rapido</h2>
+        <ul class="index-list">
+          <li><a href="#operazioni-quotidiane">Operazioni Quotidiane</a></li>
+          <li><a href="#registra-incasso">Come Registrare un Incasso</a></li>
+          <li><a href="#registra-pagamento">Come Registrare un Pagamento</a></li>
+          <li><a href="#gestire-soci">Come Gestire Quote Associative</a></li>
+          <li><a href="#fine-mese">Operazioni di Fine Mese</a></li>
+          <li><a href="#fine-anno">Chiusura di Fine Anno</a></li>
+          <li><a href="#rendiconto">Preparare il Rendiconto</a></li>
+          <li><a href="#problemi">Problemi Comuni</a></li>
+        </ul>
+      </div>
+
+      <!-- OPERAZIONI QUOTIDIANE -->
+      <div id="operazioni-quotidiane" class="guide-section">
+        <h2>📅 Operazioni Quotidiane</h2>
+        
+        <div class="task-card">
+          <h3>✅ Cosa fare ogni giorno</h3>
+          <ol>
+            <li><strong>Controlla la cassa</strong>: Verifica sulla Dashboard il saldo attuale</li>
+            <li><strong>Registra entrate</strong>: Inserisci ogni incasso ricevuto (contanti, bonifici, assegni)</li>
+            <li><strong>Registra uscite</strong>: Inserisci ogni pagamento effettuato</li>
+            <li><strong>Verifica movimenti</strong>: Controlla che tutto sia corretto nel Registro Movimenti</li>
+          </ol>
+        </div>
+
+        <div class="alert alert-info">
+          💡 <strong>Consiglio:</strong> Registra i movimenti appena avvengono, non aspettare la fine della settimana!
+        </div>
+      </div>
+
+      <!-- REGISTRARE INCASSO -->
+      <div id="registra-incasso" class="guide-section">
+        <h2>💰 Come Registrare un Incasso</h2>
+
+        <h3>Esempio pratico: Hai ricevuto una quota associativa</h3>
+        
+        <div class="step-by-step">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Vai sulla Dashboard</h4>
+              <p>Clicca sul pulsante verde <strong>"+ Entrata"</strong></p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Compila il modulo</h4>
+              <ul>
+                <li><strong>Data:</strong> La data in cui hai ricevuto il pagamento</li>
+                <li><strong>Importo:</strong> L'importo ricevuto (es. 50,00)</li>
+                <li><strong>Descrizione:</strong> "Quota associativa 2025 - Mario Rossi"</li>
+                <li><strong>Voce Piano dei Conti:</strong> Seleziona "E.1 - Quote associative"</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Salva</h4>
+              <p>Clicca su <strong>"Salva"</strong>. Il saldo in cassa aumenterà automaticamente.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Altri tipi di incassi comuni</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo di Incasso</th>
+              <th>Voce da Selezionare</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Quota associativa</td>
+              <td>E.1 - Quote associative</td>
+            </tr>
+            <tr>
+              <td>Contributo dal Comune</td>
+              <td>E.2.1 - Contributi da enti locali</td>
+            </tr>
+            <tr>
+              <td>Contributo 5 per mille</td>
+              <td>E.2.3 - Contributi 5 per mille</td>
+            </tr>
+            <tr>
+              <td>Donazione da privato</td>
+              <td>E.5 - Erogazioni liberali</td>
+            </tr>
+            <tr>
+              <td>Vendita gadget</td>
+              <td>E.6 - Proventi da vendita beni</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- REGISTRARE PAGAMENTO -->
+      <div id="registra-pagamento" class="guide-section">
+        <h2>💸 Come Registrare un Pagamento</h2>
+
+        <h3>Esempio pratico: Hai pagato una fattura per utenze</h3>
+
+        <div class="step-by-step">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Vai sulla Dashboard</h4>
+              <p>Clicca sul pulsante rosso <strong>"− Uscita"</strong></p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Compila il modulo</h4>
+              <ul>
+                <li><strong>Data:</strong> La data del pagamento</li>
+                <li><strong>Importo:</strong> L'importo pagato (es. 150,00)</li>
+                <li><strong>Descrizione:</strong> "Fattura Enel n. 12345 - Energia elettrica"</li>
+                <li><strong>Voce Piano dei Conti:</strong> Seleziona "U.2.1 - Utenze"</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Salva</h4>
+              <p>Clicca su <strong>"Salva"</strong>. Il saldo in cassa diminuirà automaticamente.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Altri tipi di pagamenti comuni</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo di Pagamento</th>
+              <th>Voce da Selezionare</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Utenze (luce, gas, acqua)</td>
+              <td>U.2.1 - Utenze</td>
+            </tr>
+            <tr>
+              <td>Affitto sede</td>
+              <td>U.3 - Godimento beni di terzi</td>
+            </tr>
+            <tr>
+              <td>Commercialista</td>
+              <td>U.2.4 - Consulenze professionali</td>
+            </tr>
+            <tr>
+              <td>Assicurazione</td>
+              <td>U.2.3 - Assicurazioni</td>
+            </tr>
+            <tr>
+              <td>Stipendio dipendente</td>
+              <td>U.4.1 - Retribuzioni</td>
+            </tr>
+            <tr>
+              <td>Contributi INPS</td>
+              <td>U.4.2 - Oneri sociali</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GESTIRE SOCI -->
+      <div id="gestire-soci" class="guide-section">
+        <h2>👥 Come Gestire le Quote Associative</h2>
+
+        <h3>Schema pratico</h3>
+        <div class="practical-box">
+          <p><strong>Situazione:</strong> Hai 50 soci che devono versare 30€ ciascuno</p>
+          <p><strong>Totale atteso:</strong> 50 × 30€ = 1.500€</p>
+        </div>
+
+        <h3>Metodo consigliato</h3>
+        <ol>
+          <li>Registra ogni quota singolarmente appena la ricevi</li>
+          <li>Nella descrizione scrivi il nome del socio: "Quota 2025 - Nome Cognome"</li>
+          <li>Usa sempre la stessa voce: <strong>E.1 - Quote associative</strong></li>
+        </ol>
+
+        <h3>Come verificare quante quote hai incassato</h3>
+        <ol>
+          <li>Vai su <strong>Registro Movimenti</strong></li>
+          <li>Scorri la tabella e conta le righe con "Quote associative"</li>
+          <li>Oppure vai su <strong>Bilancio</strong> e guarda il totale della voce "Quote associative"</li>
+        </ol>
+
+        <div class="alert alert-warning">
+          ⚠️ <strong>Attenzione:</strong> Non registrare una singola entrata per tutte le quote! Registra ogni socio separatamente per avere traccia dettagliata.
+        </div>
+      </div>
+
+      <!-- FINE MESE -->
+      <div id="fine-mese" class="guide-section">
+        <h2>📊 Operazioni di Fine Mese</h2>
+
+        <h3>Checklist mensile</h3>
+        <div class="checklist">
+          <label><input type="checkbox"> Verifica che tutti i movimenti del mese siano registrati</label>
+          <label><input type="checkbox"> Controlla che il saldo in cassa corrisponda al contante reale</label>
+          <label><input type="checkbox"> Controlla che il saldo banca corrisponda all'estratto conto</label>
+          <label><input type="checkbox"> Vai su Bilancio per vedere il riepilogo del mese</label>
+          <label><input type="checkbox"> Esporta il Registro Movimenti (da Impostazioni → Esporta CSV)</label>
+          <label><input type="checkbox"> Fai un Backup (da Impostazioni → Crea Backup)</label>
+        </div>
+
+        <div class="alert alert-info">
+          💡 <strong>Consiglio:</strong> Fai sempre un backup alla fine di ogni mese! Se qualcosa va storto, potrai ripristinare i dati.
+        </div>
+      </div>
+
+      <!-- FINE ANNO -->
+      <div id="fine-anno" class="guide-section">
+        <h2>🎯 Chiusura di Fine Anno</h2>
+
+        <h3>Cosa fare a Dicembre</h3>
+        <ol>
+          <li><strong>Completa tutte le registrazioni</strong> fino al 31 dicembre</li>
+          <li><strong>Verifica i saldi finali</strong> di cassa e banca</li>
+          <li><strong>Vai su Bilancio</strong> e controlla che tutto sia corretto</li>
+          <li><strong>Esporta il Registro completo</strong> dell'anno (CSV)</li>
+          <li><strong>Crea un Backup finale</strong> dell'anno</li>
+        </ol>
+
+        <h3>Come prepararsi per l'anno nuovo</h3>
+        <ol>
+          <li>Vai su <strong>Impostazioni</strong></li>
+          <li>Cambia l'<strong>Anno Rendiconto</strong> al nuovo anno (es. da 2024 a 2025)</li>
+          <li>Salva</li>
+          <li>I nuovi movimenti saranno automaticamente dell'anno nuovo</li>
+        </ol>
+
+        <div class="alert alert-warning">
+          ⚠️ <strong>Importante:</strong> Non eliminare i dati dell'anno precedente! RendiConta gestisce automaticamente sia l'anno corrente che l'anno precedente.
+        </div>
+      </div>
+
+      <!-- RENDICONTO -->
+      <div id="rendiconto" class="guide-section">
+        <h2>📄 Preparare il Rendiconto per l'Assemblea</h2>
+
+        <p>Il Rendiconto di Cassa è il documento che dovrai presentare all'assemblea dei soci per approvazione.</p>
+
+        <h3>Come generarlo</h3>
+        <div class="step-by-step">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <p>Dalla Dashboard, clicca su <strong>"Anteprima Rendiconto"</strong></p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <p>Verifica che tutti i dati siano corretti</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <p>Clicca su <strong>"Stampa Rendiconto"</strong></p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <p>Dal menu di stampa, seleziona <strong>"Salva come PDF"</strong></p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+              <p>Salva il PDF con nome: <code>Rendiconto_2025_NomeEnte.pdf</code></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-info">
+          💡 <strong>Suggerimento:</strong> Stampa il Rendiconto qualche giorno prima dell'assemblea per avere tempo di verificarlo con calma.
+        </div>
+      </div>
+
+      <!-- PROBLEMI COMUNI -->
+      <div id="problemi" class="guide-section">
+        <h2>⚠️ Problemi Comuni e Soluzioni</h2>
+
+        <div class="faq-item">
+          <h3>❓ Ho sbagliato a registrare un movimento. Come lo correggo?</h3>
+          <p><strong>Soluzione:</strong></p>
+          <ol>
+            <li>Vai su <strong>Registro Movimenti</strong></li>
+            <li>Trova il movimento sbagliato</li>
+            <li>Clicca su <strong>"Modifica"</strong></li>
+            <li>Correggi i dati e clicca <strong>"Salva"</strong></li>
+          </ol>
+        </div>
+
+        <div class="faq-item">
+          <h3>❓ Il saldo non corrisponde alla cassa reale. Cosa faccio?</h3>
+          <p><strong>Soluzione:</strong></p>
+          <ol>
+            <li>Conta i contanti realmente presenti in cassa</li>
+            <li>Confronta con il saldo sulla Dashboard</li>
+            <li>Verifica nel Registro se manca qualche registrazione</li>
+            <li>Cerca movimenti duplicati</li>
+            <li>Se trovi l'errore, modifica o elimina il movimento sbagliato</li>
+          </ol>
+        </div>
+
+        <div class="faq-item">
+          <h3>❓ Ho cancellato un movimento per errore. Posso recuperarlo?</h3>
+          <p><strong>Soluzione:</strong></p>
+          <p>Se hai un backup recente:</p>
+          <ol>
+            <li>Vai su <strong>Impostazioni</strong></li>
+            <li>Clicca su <strong>"Importa Backup"</strong></li>
+            <li>Seleziona il file di backup più recente</li>
+          </ol>
+          <p>Se non hai backup, dovrai registrare di nuovo il movimento manualmente.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>❓ Non trovo la voce giusta nel Piano dei Conti</h3>
+          <p><strong>Soluzione:</strong></p>
+          <ol>
+            <li>Vai su <strong>Piano dei Conti</strong></li>
+            <li>Espandi i gruppi cliccando sul pulsante <strong>"+"</strong></li>
+            <li>Se non trovi comunque la voce, puoi aggiungerne una nuova cliccando <strong>"+ Conto"</strong></li>
+          </ol>
+        </div>
+
+        <div class="faq-item">
+          <h3>❓ Come trasferisco soldi dalla cassa alla banca?</h3>
+          <p><strong>Soluzione:</strong></p>
+          <ol>
+            <li>Dalla Dashboard, clicca su <strong>"↔ Trasferimento"</strong></li>
+            <li>Inserisci l'importo</li>
+            <li>Seleziona <strong>"Cassa → Banca"</strong></li>
+            <li>Nella descrizione scrivi: "Versamento in banca"</li>
+            <li>Come voce seleziona una qualsiasi (es. "Disponibilità liquide")</li>
+            <li>Salva</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- CONTATTI -->
+      <div class="guide-footer">
+        <h3>📞 Hai bisogno di aiuto?</h3>
+        <p>Questa guida è stata pensata per tesorieri e responsabili amministrativi di ETS.</p>
+        <p>Per assistenza tecnica o segnalazioni, contatta l'amministratore del sistema.</p>
+        <hr>
+        <p style="margin-top: 20px;"><strong>RendiConta</strong> - Sistema di gestione contabile per ETS | Versione 1.0 - Ottobre 2025</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    
+    createApp({
+      data() {
+        return {
+          datiAzienda: {}
+        }
+      },
+      created() {
+        this.caricaDatiAzienda();
+      },
+      methods: {
+        caricaDatiAzienda() {
+          const dati = localStorage.getItem('datiAzienda');
+          if (dati) {
+            try {
+              this.datiAzienda = JSON.parse(dati);
+            } catch (e) {
+              this.datiAzienda = {};
+            }
+          }
+        }
+      }
+    }).mount('#appGuida');
+  </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{
+  "name": "RendiConta - Gestione Contabile ETS",
+  "short_name": "RendiConta",
+  "description": "Sistema di gestione contabile completo per Enti del Terzo Settore (ETS). Registra movimenti, gestisci piano dei conti e genera rendiconti conformi al Modello D.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "it",
+  "dir": "ltr",
+  "theme_color": "#2c3e50",
+  "background_color": "#f5f5f5",
+  "categories": [
+    "business",
+    "finance",
+    "productivity",
+    "utilities"
+  ],
+  "screenshots": [
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "platform": "wide",
+      "label": "Dashboard principale di RendiConta"
+    }
+  ],
+  "icons": [
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "72x72",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/rendiconta.jpg", 
+      "sizes": "96x96",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "128x128", 
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "144x144",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "152x152",
+      "type": "image/jpeg", 
+      "purpose": "any"
+    },
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "384x384",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "images/rendiconta.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuovo Movimento",
+      "short_name": "Aggiungi",
+      "description": "Registra rapidamente una nuova entrata o uscita",
+      "url": "./index.html?action=add",
+      "icons": [
+        {
+          "src": "images/rendiconta.jpg",
+          "sizes": "96x96",
+          "type": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "name": "Registro Movimenti",
+      "short_name": "Registro",
+      "description": "Visualizza tutti i movimenti registrati",
+      "url": "./registro.html",
+      "icons": [
+        {
+          "src": "images/rendiconta.jpg",
+          "sizes": "96x96", 
+          "type": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "name": "Rendiconto",
+      "short_name": "Stampa",
+      "description": "Genera e stampa il rendiconto di cassa",
+      "url": "./rendiconto.html",
+      "icons": [
+        {
+          "src": "images/rendiconta.jpg",
+          "sizes": "96x96",
+          "type": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "name": "Impostazioni",
+      "short_name": "Config",
+      "description": "Configura dati ente e backup",
+      "url": "./impostazioni.html",
+      "icons": [
+        {
+          "src": "images/rendiconta.jpg",
+          "sizes": "96x96",
+          "type": "image/jpeg"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "iarc_rating_id": "",
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  }
+}

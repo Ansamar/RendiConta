@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RendiConta - Bilancio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Assicurati che Vue sia caricato PRIMA di ogni script che lo usa -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <meta name="theme-color" content="#3498db" />
+</head>
+<body>
+
+  <!-- Contenitore per l'header dinamico Vue -->
+  <div id="header-container"></div>
+
+  <!-- Contenuto principale app Bilancio -->
+  <div id="appBilancio">
+    <div class="container">
+      <h1>Bilancio - Rendiconto Modello D</h1>
+      <div class="anno-tabs">
+        <button 
+          class="anno-tab" 
+          :class="{active: annoSelezionato === 'corrente'}"
+          @click="annoSelezionato = 'corrente'">
+          Anno Corrente ({{ annoCorrente }})
+        </button>
+        <button 
+          class="anno-tab" 
+          :class="{active: annoSelezionato === 'precedente'}"
+          @click="annoSelezionato = 'precedente'">
+          Anno Precedente ({{ annoCorrente - 1 }})
+        </button>
+      </div>
+    
+      <!-- ENTRATE -->
+      <div class="bilancio-section">
+        <h2>ENTRATE</h2>
+        <table class="bilancio-table">
+          <thead>
+            <tr>
+              <th>Voce</th>
+              <th style="text-align: right;">Importo (€)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="voce in entrate" :key="voce.nome">
+              <td>{{ voce.nome }}</td>
+              <td style="text-align: right;" class="positive">{{ formatAmount(voce.importo) }}</td>
+            </tr>
+            <tr class="totale-row">
+              <td><strong>TOTALE ENTRATE</strong></td>
+              <td style="text-align: right;" class="positive">{{ formatAmount(totaleEntrate) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    
+      <!-- USCITE -->
+      <div class="bilancio-section">
+        <h2>USCITE</h2>
+        <table class="bilancio-table">
+          <thead>
+            <tr>
+              <th>Voce</th>
+              <th style="text-align: right;">Importo (€)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="voce in uscite" :key="voce.nome">
+              <td>{{ voce.nome }}</td>
+              <td style="text-align: right;" class="negative">{{ formatAmount(voce.importo) }}</td>
+            </tr>
+            <tr class="totale-row">
+              <td><strong>TOTALE USCITE</strong></td>
+              <td style="text-align: right;" class="negative">{{ formatAmount(totaleUscite) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    
+      <!-- SALDO -->
+      <div class="bilancio-section">
+        <h2>RIEPILOGO</h2>
+        <table class="bilancio-table">
+          <tbody>
+            <tr>
+              <td><strong>Totale Entrate</strong></td>
+              <td style="text-align: right;" class="positive">{{ formatAmount(totaleEntrate) }}</td>
+            </tr>
+            <tr>
+              <td><strong>Totale Uscite</strong></td>
+              <td style="text-align: right;" class="negative">{{ formatAmount(totaleUscite) }}</td>
+            </tr>
+            <tr class="saldo-row">
+              <td><strong>SALDO (Entrate - Uscite)</strong></td>
+              <td style="text-align: right;">{{ formatAmount(saldo) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    
+      <div class="actions">
+        <button @click="esportaPDF" class="btn">Esporta PDF</button>
+        <button @click="stampaBilancio" class="btn">Stampa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script per caricare e montare header dinamico -->
+  <script>
+    const datiAzienda = {
+      denominazione: 'RendiConta Srl',
+      codiceFiscale: '12345678901',
+      partitaIva: 'IT01234567890'
+    };
+
+    async function caricaHeader() {
+      const container = document.getElementById('header-container');
+      try {
+        const response = await fetch('./includes/header.html');
+        if (!response.ok) throw new Error('Errore caricamento header: ' + response.status);
+        const html = await response.text();
+        container.innerHTML = html;
+        Vue.createApp({
+          data() {
+            return { datiAzienda };
+          }
+        }).mount('#header-container');
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<p>Errore caricamento header</p>';
+      }
+    }
+    caricaHeader();
+  </script>
+
+  <!-- Script Vue appBilancio -->
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          datiAzienda: {},
+          annoCorrente: new Date().getFullYear(),
+          annoSelezionato: 'corrente',
+          transactions: []
+        }
+      },
+      computed: {
+        entrate() {
+          return this.calcolaVoci('entrata');
+        },
+        uscite() {
+          return this.calcolaVoci('uscita');
+        },
+        totaleEntrate() {
+          return this.entrate.reduce((sum, voce) => sum + voce.importo, 0);
+        },
+        totaleUscite() {
+          return this.uscite.reduce((sum, voce) => sum + voce.importo, 0);
+        },
+        saldo() {
+          return this.totaleEntrate - this.totaleUscite;
+        }
+      },
+      created() {
+        this.caricaDatiAzienda();
+        this.caricaAnno();
+        this.loadTransactions();
+      },
+      methods: {
+        caricaDatiAzienda() {
+          const datiSalvati = localStorage.getItem('datiAzienda');
+          if (datiSalvati) {
+            try {
+              this.datiAzienda = JSON.parse(datiSalvati);
+            } catch (e) {
+              console.error('Errore caricamento dati azienda:', e);
+              this.datiAzienda = {};
+            }
+          }
+        },
+        caricaAnno() {
+          const anno = localStorage.getItem('annoRendiconto');
+          if (anno) {
+            this.annoCorrente = parseInt(anno);
+          }
+        },
+        loadTransactions() {
+          const stored = localStorage.getItem('rendicontA_transactions');
+          this.transactions = stored ? JSON.parse(stored) : [];
+        },
+        calcolaVoci(tipo) {
+          const txFiltrate = this.transactions.filter(tx => tx.type === tipo);
+          const vociMap = {};
+          txFiltrate.forEach(tx => {
+            const descrizione = tx.description || 'Altro';
+            const importo = this.annoSelezionato === 'corrente' ? (tx.amount || 0) : (tx.prevAmount || 0);
+            if (!vociMap[descrizione]) vociMap[descrizione] = 0;
+            vociMap[descrizione] += importo;
+          });
+          return Object.entries(vociMap)
+            .map(([nome, importo]) => ({ nome, importo }))
+            .filter(voce => voce.importo > 0)
+            .sort((a, b) => b.importo - a.importo);
+        },
+        formatAmount(amount) {
+          return new Intl.NumberFormat('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2}).format(amount);
+        },
+        esportaPDF() {
+          alert('Funzionalità esportazione PDF in sviluppo');
+        },
+        stampaBilancio() {
+          window.print();
+        }
+      },
+      mounted() {
+        window.addEventListener('storage', event => {
+          if (event.key === 'rendicontA_transactions') this.loadTransactions();
+        });
+      }
+    }).mount('#appBilancio');
+  </script>
+
+</body>
+</html>
