@@ -38,4 +38,3 @@ Sistema di gestione contabile per Enti del Terzo Settore (ETS)
 ## Licenza
 
 - Progetto open source (specificare licenza)
-
